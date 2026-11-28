@@ -13,8 +13,8 @@ import cookieParser from "cookie-parser";
 const app = express();
 app.use(
   cors({
-    origin: "http://localhost:5173",
-    origin: "https://medicart-beta.vercel.app",
+    origin: ["http://localhost:5173",
+    "https://medicart-beta.vercel.app"],
     credentials : true,
   })
 );

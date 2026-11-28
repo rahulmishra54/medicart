@@ -361,30 +361,26 @@ const getCatalogMedicines = async (req, res) => {
 const getAllMedicines = async (req, res) => {
   try {
     let medicines;
-    console.log(req.user.role)
+
+    console.log(req.user.role);
 
     
-    if (req.user.role === "admin" ) {
+
+    if (req.user.role === "admin") {
       medicines = await Medicine.find()
         .populate("category", "name")
         .populate("pharmacy", "name");
     }
 
-    
     else if (req.user.role === "pharmacist") {
       medicines = await Medicine.find({
         pharmacy: req.user._id,
       })
         .populate("category", "name")
         .populate("pharmacy", "name");
+    }
 
-    }
-    else if(req.user.role === "user"){
-      medicines = await Medicine.find({active:true, expiryDate:{$gt:new Date()}})
-    }    
-    else {
-      return res.status(403).json({ message: "You cannot view inventory", success: false });
-    }
+    
 
     return res.status(200).json({
       message: "Medicines fetched successfully",
@@ -400,6 +396,25 @@ const getAllMedicines = async (req, res) => {
     });
   }
 };
-
-export { addMedicine, updateMedicine, getMedicineById, deleteMedicine, searchMedicines, getAllMedicines, getCatalogMedicines };
+const getMedicinesForUser = async(req,res)=>{
+  try{
+    const medicines = await Medicine.find({
+        active: true,
+        expiryDate: { $gt: new Date() },
+      })
+        .populate("category", "name")
+        .populate("pharmacy", "name");
+      return res.status(200).json({
+        message:"Medicines fetched successfully",
+        count : medicines.length,
+        medicines
+      })
+  }catch(error){
+    return res.status(500).json({
+      message:error.message,
+      success:false
+    })
+  }
+}
+export { addMedicine, updateMedicine, getMedicineById, deleteMedicine, searchMedicines, getAllMedicines, getCatalogMedicines,getMedicinesForUser };
 

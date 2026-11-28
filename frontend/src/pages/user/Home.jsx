@@ -26,9 +26,12 @@ function Home() {
       setLoading(true);
       setError("");
 
-      const response = await api.get("/medicines/");
+      const response = await api.get("/medicines/user");
+      console.log(response)
+
       setMedicines(response.data.medicines);
     } catch (error) {
+      console.log(error)
       setError(
         error.response?.data?.message || "Unable to load medicines."
       );

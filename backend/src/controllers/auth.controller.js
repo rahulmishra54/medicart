@@ -101,7 +101,9 @@ const registerUser = async (req, res) => {
 
 const loginUser = async(req,res)=>{
     try{
+
     const {identifier,password} = req.body;
+    console.log(identifier,password)
     if(!identifier || !password) {
         return res.status(400).json({
             message: "Email and password are required",

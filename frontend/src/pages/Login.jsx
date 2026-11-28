@@ -82,11 +82,12 @@ const Login = () => {
       accountType: accountType,
       remember: formData.get("remember"),
     };
-    console.log(accountType);
+    
 
     try{
       if(accountType === "customer"){
       const response = await api.post("/auth/login",loginData)
+      console.log(response)
       dispatch(login(response.data.user));
       navigate("/")
       if(response.data.user.role==="admin"){
@@ -111,7 +112,7 @@ const Login = () => {
       }
     }
     catch(error){
-      console.log(error.response.data.message);
+      console.log(error.response);
 
     }
 
