@@ -6,13 +6,15 @@ import api from "../../api/api.js";
 
 function Medicines() {
     const [medicines, setMedicines] = useState([]);
+    const [filteredMedicines, setFilteredMedicines] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
     useEffect(() => {
   const fetchMedicines = async () => {
     try {
-      const response = await api.get("/medicines/");
+      const response = await api.get("/medicines/user");
       setMedicines(response.data.medicines);
+      setFilteredMedicines(response.data.medicines);
     } catch (error) {
       setError(error.response?.data?.message || "Unable to load medicines.");
     } finally {
@@ -22,9 +24,25 @@ function Medicines() {
 
   fetchMedicines();
 }, []);
+
+
+const handleSearch = async(query)=>{
+  try{
+    console.log(query)
+    
+    const response = medicines.filter((medicine)=>
+    medicine.name.toLowerCase().includes(query.toLowerCase()))
+    setFilteredMedicines(response);
+    console.log(response)
+
+    return response
+  }catch(error){
+    return error
+  }
+}
   return (
     <div className="min-h-screen min-w-0 bg-white">
-  <Navbar />
+  <Navbar search={handleSearch}/>
 
   <main className="w-full min-w-0">
     {loading && (
@@ -40,7 +58,7 @@ function Medicines() {
     )}
 
     {!loading && !error && (
-      <MedicineCatalog medicines={medicines} />
+      <MedicineCatalog medicines={filteredMedicines} />
     )}
   </main>
 

@@ -15,7 +15,7 @@ import api from "../../api/api.js";
 import { logout } from "../../redux/authSlice.js";
 import logo from "../../assets/logo.png";
 
-function Navbar() {
+function Navbar({search}) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
 
@@ -72,6 +72,7 @@ function Navbar() {
           className="order-3 flex w-full min-w-0 lg:order-2 lg:flex-1"
         >
           <input
+          onChange={(event)=>{search(event.target.value)}}
             type="search"
             placeholder="Search medicines"
             aria-label="Search medicines"

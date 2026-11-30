@@ -68,7 +68,7 @@ const Medicines = ({ medicines }) => {
                     {discount > 0 && <span className="absolute left-2 top-2 rounded-md bg-[#08A875] px-2 py-1 text-[10px] font-bold text-white">{discount}% OFF</span>}
 
                     {medicine.image
-                      ? <img src={medicine.image} alt={medicine.name} className="h-full w-full rounded-xl object-contain" />
+                      ? <img src={medicine.image} alt={medicine.name} className="h-full w-full rounded-xl object-cover" />
                       : <div className="flex h-16 w-16 items-center justify-center rounded-xl bg-[#DDF7F0]"><Package size={32} className="text-[#08A875]" /></div>}
                   </div>
 
