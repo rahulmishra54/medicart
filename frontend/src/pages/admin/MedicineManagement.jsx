@@ -7,7 +7,7 @@ import api from "../../api/api.js";
 
 const MedicineManagement = () => {
   const [medicines, setMedicines] = useState([]);
-  const [categories, setCategories] = useState([]);
+
   const [search, setSearch] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -19,47 +19,39 @@ const MedicineManagement = () => {
       setError("");
 
       try {
-        const [medicineResponse, categoryResponse] = await Promise.all([
-          api.get("/admin/medicines"),
-          api.get("/admin/categories"),
-        ]);
-        const medicineRecords = medicineResponse.data?.medicines;
-        const categoryRecords = categoryResponse.data?.categories;
+       const response = await api.get("/admin/medicines")
+       console.log(response.data.medicines)
 
-        if (!Array.isArray(medicineRecords)) {
-          throw new Error("Unexpected medicine response");
-        }
+      
 
-        setMedicines(medicineRecords);
-        setCategories(Array.isArray(categoryRecords) ? categoryRecords : []);
+        setMedicines(response.data.medicines.map((medicine)=>({
+    ...medicine,
+    categoryName : medicine.category?.name ? medicine.category.name : "Not provided"
+  
+
+  })));
+
       } catch {
         setError("Unable to load medicines. Please try again.");
       } finally {
         setLoading(false);
+        
       }
     };
 
     fetchMedicines();
   }, []);
 
-  const categoryName = (medicine) => {
-    if (medicine.category && typeof medicine.category === "object") {
-      return medicine.category.name || "Not provided";
-    }
+  
 
-    const category = categories.find((item) => item._id === medicine.category);
-    return category?.name || "Not provided";
-  };
+  
 
-  const filteredMedicines = medicines.filter((medicine) => {
-    const query = search.trim().toLowerCase();
-    return !query || [
-      medicine.name,
-      medicine.brand,
-      medicine.genericName,
-      medicine.manufacturer,
-    ].some((value) => value?.toLowerCase().includes(query));
-  });
+  const filteredMedicines = medicines.filter((medicine) =>
+  medicine.name.toLowerCase().includes(search.toLowerCase()) ||
+  medicine.brand?.toLowerCase().includes(search.toLowerCase()) ||
+  medicine.genericName?.toLowerCase().includes(search.toLowerCase()) ||
+  medicine.manufacturer?.toLowerCase().includes(search.toLowerCase())
+);
 
   const formatDate = (date) => date
     ? new Date(date).toLocaleDateString()
@@ -128,7 +120,7 @@ const MedicineManagement = () => {
                           </Link>
                         </div>
                         <dl className="mt-3 grid grid-cols-2 gap-3 text-sm">
-                          <div><dt className="text-xs text-[#718096]">Category</dt><dd className="mt-1 text-[#475569]">{categoryName(medicine)}</dd></div>
+                          <div><dt className="text-xs text-[#718096]">Category</dt><dd className="mt-1 text-[#475569]">{medicine.categoryName}</dd></div>
                           <div><dt className="text-xs text-[#718096]">Manufacturer</dt><dd className="mt-1 break-words text-[#475569]">{medicine.manufacturer || "Not provided"}</dd></div>
                           <div><dt className="text-xs text-[#718096]">Price</dt><dd className="mt-1 text-[#475569]">₹{medicine.price}</dd></div>
                           <div><dt className="text-xs text-[#718096]">Stock</dt><dd className="mt-1 text-[#475569]">{medicine.stockQuantity}</dd></div>
@@ -158,7 +150,7 @@ const MedicineManagement = () => {
                               <p className="font-semibold text-[#17324D]">{medicine.name}</p>
                               <p className="mt-1 text-xs text-[#718096]">{medicine.brand}</p>
                             </td>
-                            <td className="px-4 py-4">{categoryName(medicine)}</td>
+                            <td className="px-4 py-4">{medicine.categoryName}</td>
                             <td className="px-4 py-4">{medicine.manufacturer || "Not provided"}</td>
                             <td className="whitespace-nowrap px-4 py-4">₹{medicine.price}</td>
                             <td className="px-4 py-4">{medicine.stockQuantity}</td>

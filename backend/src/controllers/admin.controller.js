@@ -216,7 +216,8 @@ const rejectPharmacy = async (req, res) => {
 
 const getAllMedicines = async (req, res) => {
   try {
-    const medicines = await Medicine.find();
+    const medicines = await Medicine.find().populate("category");
+    console.log(medicines)
 
     res.status(200).json({
       success: true,
